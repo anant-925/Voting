@@ -1,0 +1,46 @@
+/**
+ * DEBUG: Add this code to LoginScreen useEffect to diagnose the issue
+ *
+ * Add this after the existing useEffects in LoginScreen:
+ */
+
+  // DEBUG: Log status changes
+  useEffect(() => {
+    console.log('🔍 DEBUG: Auth Status Changed:', {
+      status,
+      isVerified,
+      isLoading,
+      error,
+      voter: voterAuthStore().voter,
+      timestamp: new Date().toISOString()
+    })
+  }, [status])
+
+  // DEBUG: Log form state
+  useEffect(() => {
+    console.log('📋 DEBUG: Form State:', {
+      epicNumber: epicNumber.length > 0 ? `${epicNumber.length} chars` : 'empty',
+      photoHash: photoHash ? 'uploaded' : 'pending',
+      biometricHash: biometricHash ? 'detected' : 'pending',
+      livenessScore: livenessScore,
+      isFormValid,
+      timestamp: new Date().toISOString()
+    })
+  }, [epicNumber, photoHash, biometricHash, livenessScore, isFormValid])
+
+  // DEBUG: Mock API response logging
+  useEffect(() => {
+    if (isVerified) {
+      console.log('✅ DEBUG: VERIFIED state detected, should redirect in 500ms')
+      console.log('voterAuthStore full state:', voterAuthStore())
+    }
+  }, [isVerified])
+
+/**
+ * INSTRUCTIONS:
+ * 1. Copy the debug hooks above
+ * 2. Paste them into LoginScreen.tsx after line 160 (after the audioEnabled useEffect)
+ * 3. Reload browser and open DevTools Console (F12)
+ * 4. Go through login flow and watch console for debug logs
+ * 5. Share the console output with timestamps
+ */

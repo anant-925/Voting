@@ -1,0 +1,43 @@
+name: Recording checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: recording_test
+          POSTGRES_PASSWORD: disposable
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      VOTING_DISPOSABLE_TEST_DSN: postgres://postgres:disposable@127.0.0.1:5432/recording_test?sslmode=disable
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.26.x'
+          cache-dependency-path: backend/go.sum
+      - run: |
+          for file in infra/database/migrations/*.sql; do
+            psql "$VOTING_DISPOSABLE_TEST_DSN" -v ON_ERROR_STOP=1 -f "$file"
+          done
+          psql "$VOTING_DISPOSABLE_TEST_DSN" -v ON_ERROR_STOP=1 -f infra/database/check_recording.sql
+      - working-directory: backend
+        run: |
+          go vet ./...
+          go test -race -timeout 3m ./...
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - working-directory: frontend/web
+        run: |
+          npm ci
+          npm run type-check
+          npm test -- --run tests/recording.test.ts
+          npm run build

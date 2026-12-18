@@ -1,0 +1,56 @@
+# Go
+bin/
+dist/
+*.exe
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+vendor/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Env
+.env
+.env.local
+*.key
+*.crt
+
+# Builds
+backend/voting-backend
+frontend/node_modules/
+frontend/build/
+
+# Database
+*.db
+*.sql.bak
+
+# Test coverage
+*.cover
+*.coverprofile
+
+# Temporary
+/tmp/
+/temp/
+*.log
+
+# Docker
+postgres_data/
+redis_data/
+
+# Sensitive
+secrets/
+.secrets/
+
+# Local poll secrets
+demo.env
+poll.json.sig
+
+frontend/web/node_modules/.vitest/
